@@ -5,10 +5,11 @@ import MenuSection from '../components/MenuSection.astro';
 import Catering from '../components/Catering.astro';
 import Reviews from '../components/Reviews.astro';
 import NeonSign from '../components/NeonSign.astro';
+import FoodBubble from '../components/FoodBubble.astro';
 import { products, variantsOf, priceVaries } from '../data/products';
 import { site } from '../config';
 import { formatPrice } from '../lib/format';
-import { OPEN_MIN, CLOSE_MIN, formatClock } from '../lib/hours';
+import { STORE_HOURS_LABEL, FOOD_DAYS_LABEL, FOOD_HOURS_LABEL, FOOD_CLOSED_DAYS_LABEL } from '../lib/hours';
 import storefront from '../assets/store/storefront.webp';
 import ahmed from '../assets/store/ahmed-omar.webp';
 
@@ -36,12 +37,13 @@ const socialLinks = [
         <p class="hero-lead">
           Marshall's family-run grocery and deli on Main Street. Pick your plates, text your order ahead, and pay with Cash App or at the counter.
         </p>
+        <FoodBubble />
         <div class="hero-actions">
           <a class="btn btn-gold btn-lg" href="/#menu"><span class="arrow">Start your order</span></a>
           <a class="btn btn-ghost btn-lg" href={`tel:${site.phone}`}>Call {site.phoneDisplay}</a>
         </div>
         <ul class="pills">
-          <li>Open daily {formatClock(OPEN_MIN)} to {formatClock(CLOSE_MIN)}</li>
+          <li>Store open daily {STORE_HOURS_LABEL}</li>
           <li>Order by text</li>
           <li>Cash App welcome</li>
         </ul>
@@ -122,7 +124,7 @@ const socialLinks = [
         <div class="step" data-reveal>
           <span class="step-num">01</span>
           <h3>Pick your plates</h3>
-          <p>Browse the menu and tap Add. Choose pickup or dine-in, and a time that works.</p>
+          <p>Browse the menu and tap Add. Choose pickup or dine-in, and a time that works. Food is served {FOOD_DAYS_LABEL}, {FOOD_HOURS_LABEL}.</p>
         </div>
         <div class="step" data-reveal style="--d:0.1s">
           <span class="step-num">02</span>
@@ -175,7 +177,11 @@ const socialLinks = [
         <h2 id="visit-title">Come on <span class="script" style="color:var(--gold);font-size:1.15em;text-transform:none">in</span></h2>
         <p class="muted">The entrance is on the side of the building. Look for the orange brick wall and the green OPEN sign.</p>
         <ul class="info-list">
-          <li><strong>Hours</strong>Open daily, {formatClock(OPEN_MIN)} to {formatClock(CLOSE_MIN)}</li>
+          <li><strong>Store hours</strong>Open daily, {STORE_HOURS_LABEL}</li>
+          <li>
+            <strong>Food served</strong>{FOOD_DAYS_LABEL}, {FOOD_HOURS_LABEL}
+            {FOOD_CLOSED_DAYS_LABEL && <span class="muted"> (no food on {FOOD_CLOSED_DAYS_LABEL}s)</span>}
+          </li>
           <li><strong>Address</strong>{site.address}</li>
           <li><strong>Call</strong><a href={`tel:${site.phone}`}>{site.phoneDisplay}</a></li>
           <li><strong>Text orders</strong><a href={`sms:${site.smsNumber}`}>{site.smsDisplay}</a></li>

@@ -1,5 +1,5 @@
 import { site } from '../config';
-import { CLOSE_MIN, OPEN_MIN, formatClock, isOpenNow } from '../lib/hours';
+import { CLOSE_MIN, OPEN_MIN, formatClock, foodStatus, foodStatusText, isOpenNow } from '../lib/hours';
 import { addToCart, cartCount, cartTotal, readCart, removeFromCart, setQty } from './cart';
 
 const money = (n: number) => `${site.currency}${n.toFixed(2)}`;
@@ -21,8 +21,29 @@ function renderStatus() {
     if (sub) sub.textContent = open ? `until ${formatClock(CLOSE_MIN)}` : `opens ${formatClock(OPEN_MIN)}`;
   });
 }
-renderStatus();
-setInterval(renderStatus, 60_000);
+
+/* ---------- live kitchen status (the second, live "Food served" bubble) ---------- */
+
+function renderFoodStatus() {
+  const status = foodStatus();
+  const text = foodStatusText(status);
+  const state = status.serving ? 'open' : 'closed';
+  document.querySelectorAll<HTMLElement>('[data-food-bubble]').forEach((bubble) => {
+    const live = bubble.querySelector<HTMLElement>('[data-food-live]');
+    const label = bubble.querySelector<HTMLElement>('[data-food-live-text]');
+    // Only touch the DOM when something changed, so the pop-in animation doesn't replay every minute.
+    if (label && label.textContent !== text) label.textContent = text;
+    if (bubble.dataset.state !== state) bubble.dataset.state = state;
+    if (live && live.hidden) live.hidden = false;
+  });
+}
+
+function renderAllStatus() {
+  renderStatus();
+  renderFoodStatus();
+}
+renderAllStatus();
+setInterval(renderAllStatus, 60_000);
 
 /* ---------- scroll reveal ---------- */
 

@@ -2,6 +2,7 @@
 import { Image, getImage } from 'astro:assets';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ProductCard from '../../components/ProductCard.astro';
+import FoodBubble from '../../components/FoodBubble.astro';
 import { products, variantsOf } from '../../data/products';
 import { categories } from '../../data/categories';
 import { site } from '../../config';
@@ -33,6 +34,7 @@ const variants = variantsOf(product);
         <h1>{product.name}</h1>
         <p class="muted">{product.description}</p>
         <p class="product-price">{priceLabel(product, site.currency)}</p>
+        <FoodBubble size="compact" />
 
         <div class="buy-row">
           <div class="qty" data-qty-wrap>

@@ -1,0 +1,28 @@
+---
+import { FOOD_DAYS_LABEL, FOOD_HOURS_LABEL } from '../lib/hours';
+
+/*
+ * The grey "Food served Mon–Sat" text-message bubble. It is a bubble because orders go out by text.
+ *
+ * The first bubble is static (rendered from site.food in src/config.ts), so it is correct even with
+ * JavaScript off. The second, "live" bubble starts hidden. src/scripts/ui.ts fills it in with whether
+ * the kitchen is serving right now, in the store's time zone, and refreshes it every minute.
+ */
+interface Props {
+  /** "large" for the hero and menu, "compact" for the cart drawer and product pages. */
+  size?: 'large' | 'compact';
+}
+
+const { size = 'large' } = Astro.props;
+---
+
+<div class={`food-bubble food-bubble--${size}`} data-food-bubble data-state="unknown">
+  <p class="bubble bubble-main">
+    <span class="bubble-kicker">Food served</span>
+    <span class="bubble-text"><strong>{FOOD_DAYS_LABEL}</strong><span aria-hidden="true"> &middot; </span><span class="sr-only">, </span>{FOOD_HOURS_LABEL}</span>
+  </p>
+  <p class="bubble bubble-live" data-food-live hidden>
+    <span class="live-dot" aria-hidden="true"></span>
+    <span data-food-live-text></span>
+  </p>
+</div>

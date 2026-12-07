@@ -1,5 +1,6 @@
 ---
 import ProductCard from './ProductCard.astro';
+import FoodBubble from './FoodBubble.astro';
 import { products } from '../data/products';
 import { categories } from '../data/categories';
 
@@ -20,6 +21,7 @@ const tagline: Record<string, string> = {
       <span class="eyebrow">The menu</span>
       <h2 id="menu-title">What's <span class="script" style="color:var(--brick);font-size:1.15em;text-transform:none">cooking</span></h2>
       <p class="muted" style="max-width:34rem">Everything from our deli counter. Tap Add, and build your order. We'll text it to the kitchen for you.</p>
+      <FoodBubble />
     </div>
 
     <div class="menu-tools">

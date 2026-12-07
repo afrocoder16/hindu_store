@@ -1,5 +1,6 @@
 ---
 import { site } from '../config';
+import FoodBubble from './FoodBubble.astro';
 
 const hasCashApp = site.cashTag.trim() !== '';
 ---
@@ -25,7 +26,9 @@ const hasCashApp = site.cashTag.trim() !== '';
       <ul class="cart-lines" data-lines></ul>
     </div>
     <div class="drawer-foot" data-cart-foot>
+      <FoodBubble size="compact" />
       <div class="sum"><div class="total"><span>Subtotal</span><span data-subtotal>$0.00</span></div></div>
+      <p class="note when-note" data-order-gate role="status" hidden></p>
       <button class="btn btn-gold btn-block btn-lg" type="button" data-go-checkout style="margin-top:0.9rem">Checkout</button>
     </div>
   </section>
@@ -50,6 +53,7 @@ const hasCashApp = site.cashTag.trim() !== '';
             <label class="option"><input type="radio" name="when" value="later" /><span>Pick a time</span></label>
           </div>
           <select name="slot" data-slot aria-label="Pickup time" hidden></select>
+          <p class="note when-note" data-when-note role="status" hidden></p>
         </fieldset>
 
         <div class="field">
@@ -92,6 +96,7 @@ const hasCashApp = site.cashTag.trim() !== '';
       </div>
     </div>
     <div class="drawer-foot">
+      <p class="form-error" data-order-error role="alert" hidden></p>
       <button class="btn btn-gold btn-block btn-lg" type="submit" data-place>Place order</button>
       <p class="note" style="margin:0.6rem 0 0;text-align:center" data-next-note>Next, you'll send your order to us by text.</p>
     </div>

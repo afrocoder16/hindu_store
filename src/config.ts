@@ -24,8 +24,16 @@ export const site = {
   email: '',
   currency: '$',
   timeZone: 'America/Chicago',
-  /** 24h "HH:MM". Same hours every day for now. */
+  /** Store (grocery) hours, 24h "HH:MM". Same every day for now. */
   hours: { open: '10:00', close: '19:30' },
+  /**
+   * When the deli kitchen serves food, which is also when food can be ordered online.
+   * `days` use 0 = Sunday ... 6 = Saturday, in the store's time zone. Food is not served on Sunday,
+   * so food can't be ordered online on Sunday either (the store itself is still open).
+   * The same rule drives the grey "Food served" bubbles, the checkout button, the ASAP option and the
+   * pickup times (see src/lib/hours.ts), so changing it here changes everything.
+   */
+  food: { days: [1, 2, 3, 4, 5, 6], open: '11:00', close: '19:30' },
   /** Sales tax added at checkout, e.g. 0.07375. Left at 0 until the store confirms the rate. */
   taxRate: 0,
   /** Minutes the kitchen needs before the earliest pickup. */

@@ -577,6 +577,11 @@ p {
   margin-top: 1.8rem;
 }
 
+/* the bubble's tail already adds space above the buttons */
+.food-bubble + .hero-actions {
+  margin-top: 0.9rem;
+}
+
 .pills {
   display: flex;
   flex-wrap: wrap;
@@ -592,6 +597,132 @@ p {
   background: rgb(255 255 255 / 0.08);
   font-size: 0.85rem;
   font-weight: 600;
+}
+
+/* "Food served" bubble: a grey text-message bubble (orders go out by text) */
+.food-bubble {
+  --bubble: #dcdce1;
+  --bubble-ink: #1c1c1e;
+  display: grid;
+  justify-items: start;
+  gap: 0.3rem;
+  max-width: 32rem;
+  margin: 1.5rem 0 0;
+  padding-bottom: 0.8rem; /* room for the tail */
+  color: var(--bubble-ink);
+}
+
+.bubble {
+  position: relative;
+  margin: 0;
+  padding: 0.7rem 1.15rem 0.75rem;
+  border-radius: 1.4rem;
+  background: var(--bubble);
+  color: var(--bubble-ink);
+  font-size: 0.95rem;
+  line-height: 1.35;
+  box-shadow: 0 10px 22px -12px rgb(0 0 0 / 0.55);
+  transform-origin: 0 100%;
+  animation: bubble-pop 0.55s cubic-bezier(0.2, 1.35, 0.4, 1) both;
+}
+
+/* The tail sits on the last bubble of the pair: the live one once it shows, otherwise the first. */
+.bubble-main::after,
+.bubble-live::after {
+  content: '';
+  position: absolute;
+  left: 1.3rem;
+  bottom: -0.62rem;
+  border-style: solid;
+  border-width: 0.72rem 0.85rem 0 0;
+  border-color: var(--bubble) transparent transparent transparent;
+}
+
+.food-bubble:not([data-state='unknown']) .bubble-main::after {
+  display: none;
+}
+
+.bubble-main {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.bubble-kicker {
+  font: 800 0.66rem/1 var(--font-body);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #6a6a72;
+}
+
+.bubble-text {
+  font-size: 1.02rem;
+  font-weight: 600;
+}
+
+.bubble-text strong {
+  font-family: var(--font-display);
+  font-weight: 800;
+}
+
+.bubble-live {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.88rem;
+  font-weight: 600;
+  animation-delay: 0.4s;
+}
+
+.bubble-live[hidden] {
+  display: none;
+}
+
+/* Keep a wrapped sentence even, so "AM." never sits alone on the second line. */
+.bubble-live [data-food-live-text] {
+  text-wrap: balance;
+}
+
+.live-dot {
+  flex: none;
+  width: 0.62rem;
+  height: 0.62rem;
+  border-radius: 50%;
+  background: #8e8e95;
+}
+
+.food-bubble[data-state='open'] .live-dot {
+  background: #1f9d55;
+  box-shadow: 0 0 0 3px rgb(31 157 85 / 0.22);
+}
+
+.food-bubble[data-state='closed'] .live-dot {
+  background: #d6402a;
+  box-shadow: 0 0 0 3px rgb(214 64 42 / 0.2);
+}
+
+.food-bubble--compact {
+  max-width: none;
+  margin: 0 0 0.9rem;
+}
+
+.food-bubble--compact .bubble {
+  padding: 0.55rem 0.95rem 0.6rem;
+  font-size: 0.86rem;
+}
+
+.food-bubble--compact .bubble-text {
+  font-size: 0.92rem;
+}
+
+@keyframes bubble-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 .hero-visual {
@@ -1828,6 +1959,36 @@ p {
 .note {
   font-size: 0.86rem;
   color: var(--muted);
+}
+
+/* "The kitchen is closed, pick a time" hint under the When? options */
+.when-note {
+  margin: 0.6rem 0 0;
+  padding: 0.55rem 0.8rem;
+  border-radius: 12px;
+  background: #ececef;
+  color: #3a3a40;
+  font-weight: 600;
+}
+
+.when-note[hidden] {
+  display: none;
+}
+
+/* Shown above Place order when the time chosen is no longer available */
+.form-error {
+  margin: 0 0 0.7rem;
+  padding: 0.6rem 0.8rem;
+  border: 2px solid #b3261e;
+  border-radius: 12px;
+  background: #fdeceb;
+  color: #7a1a14;
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.form-error[hidden] {
+  display: none;
 }
 
 .receipt {

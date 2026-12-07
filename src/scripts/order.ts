@@ -1,5 +1,5 @@
 import { site } from '../config';
-import { isOpenNow, pickupSlots } from '../lib/hours';
+import { checkOrderTime, foodStatus, foodStatusText, noOrdersMessage, pickupSlots } from '../lib/hours';
 import { cartTotal, clearCart, readCart, removeFromCart, setQty } from './cart';
 import type { CartLine } from './cart';
 
@@ -112,6 +112,22 @@ function lineEl(l: CartLine) {
   return li;
 }
 
+const goCheckout = q<HTMLButtonElement>('[data-go-checkout]');
+const orderGate = q<HTMLElement>('[data-order-gate]');
+
+/**
+ * Food can't be ordered on a day the kitchen is closed (Sunday). The cart can still be filled and is
+ * saved for the next serving day, but Checkout is switched off with the reason, so no order, and no
+ * Cash App payment, can start. This runs every time the cart is drawn, so it is current when the drawer opens.
+ */
+function renderOrderGate() {
+  const message = noOrdersMessage();
+  goCheckout.disabled = message !== null;
+  orderGate.hidden = message === null;
+  orderGate.textContent = message ?? '';
+  return message === null;
+}
+
 function renderCart() {
   const lines = readCart();
   const hasItems = lines.length > 0;
@@ -119,6 +135,7 @@ function renderCart() {
   q('[data-cart-foot]').hidden = !hasItems;
   q('[data-lines]').replaceChildren(...lines.map(lineEl));
   q('[data-subtotal]').textContent = money(cartTotal(lines));
+  renderOrderGate();
   if (views.checkout && !views.checkout.hidden) renderSummary();
 }
 
@@ -148,11 +165,24 @@ window.addEventListener('cart:change', () => {
 
 const slotSelect = q<HTMLSelectElement>('[data-slot]');
 const asapRadio = q<HTMLInputElement>('[data-when-asap]');
+const whenNote = q<HTMLElement>('[data-when-note]');
+const orderError = q<HTMLElement>('[data-order-error]');
+
+function setOrderError(message = '') {
+  orderError.textContent = message;
+  orderError.hidden = message === '';
+}
 
 const field = (name: string) => form.elements.namedItem(name) as RadioNodeList | HTMLInputElement;
 const radioValue = (name: string) => (field(name) as RadioNodeList).value;
 
+/**
+ * Food is only served on the kitchen's days and hours (site.food). Checkout is never reached on a closed
+ * day (see renderOrderGate). On a serving day outside kitchen hours, ASAP is switched off and the pickup
+ * times start at the next opening, so nothing can be ordered for a time the kitchen isn't cooking.
+ */
 function prepareCheckout() {
+  const status = foodStatus();
   const slots = pickupSlots();
   slotSelect.replaceChildren(
     ...slots.map((s) => {
@@ -162,10 +192,11 @@ function prepareCheckout() {
       return o;
     }),
   );
-  const open = isOpenNow();
-  asapRadio.disabled = !open;
-  q('[data-asap-note]').textContent = open ? `About ${site.prepMinutes} min` : 'We are closed right now';
-  if (!open) (form.querySelector('input[name="when"][value="later"]') as HTMLInputElement).checked = true;
+  asapRadio.disabled = !status.serving;
+  q('[data-asap-note]').textContent = status.serving ? `About ${site.prepMinutes} min` : 'Kitchen is closed';
+  if (!status.serving) (form.querySelector('input[name="when"][value="later"]') as HTMLInputElement).checked = true;
+  whenNote.hidden = status.serving;
+  whenNote.textContent = status.serving ? '' : `${foodStatusText(status)} You can still order ahead: pick a time below.`;
   syncWhen();
   renderSummary();
 }
@@ -197,13 +228,16 @@ function renderSummary() {
       : "Next, you'll send your order to us by text.";
 }
 
-q('[data-go-checkout]').addEventListener('click', () => {
+goCheckout.addEventListener('click', () => {
   if (readCart().length === 0) return;
+  if (!renderOrderGate()) return; // a closed day: stay on the cart, where the reason is shown
+  setOrderError();
   show('checkout');
   prepareCheckout();
 });
 q('[data-back-cart]').addEventListener('click', () => show('cart'));
 form.addEventListener('change', () => {
+  setOrderError();
   syncWhen();
   renderSummary();
 });
@@ -325,9 +359,28 @@ form.addEventListener('submit', async (e) => {
   e.preventDefault();
   const lines = readCart();
   if (lines.length === 0) return;
+
+  // Checkout can sit open past midnight into a day the kitchen is closed. Nothing is sent: back to the
+  // cart, which shows why, with the cart and the typed details kept.
+  if (noOrdersMessage()) {
+    renderCart();
+    show('cart');
+    return;
+  }
+
   if (!form.reportValidity()) return;
 
   const fd = new FormData(form);
+
+  // The drawer can stay open while the kitchen closes or a pickup time passes, so check again now.
+  // On a problem, refresh the choices and keep the cart and the details the customer typed.
+  const timeProblem = checkOrderTime(fd.get('when') === 'later' ? 'later' : 'asap', String(fd.get('slot') ?? ''));
+  if (timeProblem) {
+    prepareCheckout();
+    setOrderError(timeProblem);
+    return;
+  }
+
   const t = totals();
   const payment = fd.get('payment') === 'cashapp' && cashTag ? 'cashapp' : 'counter';
   const order: Order = {

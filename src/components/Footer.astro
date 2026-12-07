@@ -1,6 +1,6 @@
 ---
 import { site } from '../config';
-import { OPEN_MIN, CLOSE_MIN, formatClock } from '../lib/hours';
+import { STORE_HOURS_LABEL, FOOD_DAYS_LABEL, FOOD_HOURS_LABEL } from '../lib/hours';
 
 const year = new Date().getFullYear();
 const social = [
@@ -57,7 +57,8 @@ const social = [
       <div>
         <h3>Visit</h3>
         <ul>
-          <li>Open daily, {formatClock(OPEN_MIN)} to {formatClock(CLOSE_MIN)}</li>
+          <li>Store open daily, {STORE_HOURS_LABEL}</li>
+          <li>Food served {FOOD_DAYS_LABEL}, {FOOD_HOURS_LABEL}</li>
           {site.address && <li><a href={site.directionsUrl} target="_blank" rel="noopener">{site.address}</a></li>}
           {site.phone && <li><a href={`tel:${site.phone}`}>{site.phoneDisplay}</a></li>}
           {site.email && <li><a href={`mailto:${site.email}`}>{site.email}</a></li>}
